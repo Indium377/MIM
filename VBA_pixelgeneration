@@ -4,7 +4,7 @@ Option Explicit
 
 Sub Main ()
     Dim N As Integer
-    N = 8 ' Grid resolution (8x8 pixels)
+    N = 16 ' Grid resolution (16x16 pixels)
 
     Dim i As Integer, j As Integer
 
@@ -18,12 +18,14 @@ Sub Main ()
     Component.Delete "Metasurface_Pixels"
     On Error GoTo 0
 
+    Component.New "Metasurface_Pixels"
+
     ' Generate discrete pixel patches
     Dim x_min As String, x_max As String
     Dim y_min As String, y_max As String
     Dim pixelName As String
+    Dim cmd As String
 
-    ' REMOVED mask condition loop: Now generates ALL 64 pixels unconditionally
     For i = 0 To N - 1
         For j = 0 To N - 1
 
@@ -35,22 +37,29 @@ Sub Main ()
             y_min = "-p/2 + " & CStr(j) & "*d_pix"
             y_max = "-p/2 + (" & CStr(j) & "+1)*d_pix"
 
-            With Brick
-                .Reset
-                .Name pixelName
-                .Component "Metasurface_Pixels"
-                .Material "Copper (annealed)" ' Initial state is set to metal (ON)
-                .Xrange x_min, x_max
-                .Yrange y_min, y_max
-                .Zrange "tcu+t_sub", "tcu+t_sub+tcu"
-                .Create
-            End With
+            ' ======= ENFORCE HISTORY TREE INJECTION =======
+            ' Build the VBA execution string command blocks
+            cmd = ""
+            cmd = cmd & "With Brick" & vbCrLf
+            cmd = cmd & "    .Reset" & vbCrLf
+            cmd = cmd & "    .Name """ & pixelName & """" & vbCrLf
+            cmd = cmd & "    .Component ""Metasurface_Pixels""" & vbCrLf
+            cmd = cmd & "    .Material ""Copper (annealed)""" & vbCrLf
+            cmd = cmd & "    .Xrange """ & x_min & """, """ & x_max & """" & vbCrLf
+            cmd = cmd & "    .Yrange """ & y_min & """, """ & y_max & """" & vbCrLf
+            cmd = cmd & "    .Zrange ""tcu+t_sub"", ""tcu+t_sub+tcu""" & vbCrLf
+            cmd = cmd & "    .Create" & vbCrLf
+            cmd = cmd & "End With"
+
+            ' Force CST to add this specific element creation to the History Tree
+            AddToHistory "Create Brick: " & pixelName, cmd
+            ' ==============================================
 
         Next j
     Next i
-' ======= ADD THIS LINE TO FORCE IT INTO THE HISTORY LIST =======
-        Rebuild
-        ' ===============================================================
 
-        MsgBox "Full pixelated grid successfully committed to History List.", vbInformation, "CST Modeling"
-    End Sub
+    Rebuild
+
+    MsgBox "Full pixelated grid permanently successfully committed to History List.", vbInformation, "CST Inverse Design Preparation"
+End Sub
+
