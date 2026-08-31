@@ -48,6 +48,9 @@ Sub Main ()
 
         Next j
     Next i
+' ======= ADD THIS LINE TO FORCE IT INTO THE HISTORY LIST =======
+        Rebuild
+        ' ===============================================================
 
-    MsgBox "Full pixelated grid (" & CStr(N*N) & " total pixels) successfully generated.", vbInformation, "CST Inverse Design Preparation"
-End Sub
+        MsgBox "Full pixelated grid successfully committed to History List.", vbInformation, "CST Modeling"
+    End Sub
