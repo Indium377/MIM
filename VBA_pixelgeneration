@@ -1,0 +1,53 @@
+'#Language "WWB-COM"
+
+Option Explicit
+
+Sub Main ()
+    Dim N As Integer
+    N = 8 ' Grid resolution (8x8 pixels)
+
+    Dim i As Integer, j As Integer
+
+    ' Pixel dimensional variables
+    StoreParameter("N_pix", N)
+    StoreParameter("d_pix", "p / N_pix")
+    Rebuild
+
+    ' Delete existing pixel components if regenerating
+    On Error Resume Next
+    Component.Delete "Metasurface_Pixels"
+    On Error GoTo 0
+
+    ' Generate discrete pixel patches
+    Dim x_min As String, x_max As String
+    Dim y_min As String, y_max As String
+    Dim pixelName As String
+
+    ' REMOVED mask condition loop: Now generates ALL 64 pixels unconditionally
+    For i = 0 To N - 1
+        For j = 0 To N - 1
+
+            pixelName = "pix_" & CStr(i) & "_" & CStr(j)
+
+            ' Parametric coordinates centered at origin (-p/2 to +p/2)
+            x_min = "-p/2 + " & CStr(i) & "*d_pix"
+            x_max = "-p/2 + (" & CStr(i) & "+1)*d_pix"
+            y_min = "-p/2 + " & CStr(j) & "*d_pix"
+            y_max = "-p/2 + (" & CStr(j) & "+1)*d_pix"
+
+            With Brick
+                .Reset
+                .Name pixelName
+                .Component "Metasurface_Pixels"
+                .Material "Copper (annealed)" ' Initial state is set to metal (ON)
+                .Xrange x_min, x_max
+                .Yrange y_min, y_max
+                .Zrange "tcu+t_sub", "tcu+t_sub+tcu"
+                .Create
+            End With
+
+        Next j
+    Next i
+
+    MsgBox "Full pixelated grid (" & CStr(N*N) & " total pixels) successfully generated.", vbInformation, "CST Inverse Design Preparation"
+End Sub
