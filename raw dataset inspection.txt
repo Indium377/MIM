@@ -1,0 +1,130 @@
+Total rows: 17199, Total columns: 1269, Total nulls: 65252
+First 12 cols: ['pixel_0', 'pixel_1', 'pixel_2', 'pixel_3', 'pixel_4', 'pixel_5', 'pixel_6', 'pixel_7', 'pixel_8', 'pixel_9', 'pixel_10', 'pixel_11']
+Last 12 cols: ['abs_17.890GHz', 'abs_17.900GHz', 'abs_17.910GHz', 'abs_17.920GHz', 'abs_17.930GHz', 'abs_17.940GHz', 'abs_17.950GHz', 'abs_17.960GHz', 'abs_17.970GHz', 'abs_17.980GHz', 'abs_17.990GHz', 'abs_18.000GHz']
+Pixel cols: 256, Abs cols: 1001
+Saved D:\MMA\projects\P3\older\mim_16x16_sample20.csv
+[Done] exited with code=0 in 2.845 seconds
+```[cite: 5]
+
+---
+
+### 2. Data Cleaning, Packing & Physics Verification
+```text
+[DONE] 16x16: 12531 samples -> D:\MMA\projects\P3\clean_release
+[DONE] 32x32: 16382 samples -> D:\MMA\projects\P3\clean_release
+[Done] exited with code=0 in 11.045 seconds
+
+=== 16x16 (N=12531) ===
+Splits: {'train': 10020, 'test': 1257, 'val': 1254}
+Interior dips (A_peak >= 0.5): 5617 (44.82%)
+f_dip_ghz: min=8.01, median=13.80, max=17.99
+a_peak: min=0.500, median=0.902, max=1.000
+q_factor (median / p90): 19.4 / 30.5
+
+=== 32x32 (N=16382) ===
+Splits: {'train': 13104, 'val': 1643, 'test': 1635}
+Interior dips (A_peak >= 0.5): 2295 (14.01%)
+f_dip_ghz: min=8.01, median=15.86, max=17.99
+a_peak: min=0.500, median=0.793, max=1.000
+q_factor (median / p90): 24.7 / 78.3
+[Done] exited with code=0 in 1.579 seconds
+```[cite: 5]
+
+---
+
+### 3. Initial Transfer Benchmark (`eval_benchmark.py`)
+```text
+[16x16 -> 32x32 zero-shot] {'spec_mse': 0.01369190402328968, 'peak_abs_mae': 0.1879759132862091}
+[16x16 -> 32x32 zero-shot] {'spec_mse': 0.01591123454272747, 'peak_abs_mae': 0.20387966930866241}
+[16x16 -> 32x32 after 250-shot FT] {'spec_mse': 0.008505607955157757, 'peak_abs_mae': 0.16409847140312195}
+[16x16 -> 32x32 zero-shot] {'spec_mse': 0.013800855726003647, 'peak_abs_mae': 0.18920445442199707}
+[16x16 -> 32x32 after 500-shot FT] {'spec_mse': 0.008170458488166332, 'peak_abs_mae': 0.15532813966274261}
+[16x16 -> 32x32 zero-shot] {'spec_mse': 0.015000386163592339, 'peak_abs_mae': 0.19139735400676727}
+[16x16 -> 32x32 after 1000-shot FT] {'spec_mse': 0.007916365750133991, 'peak_abs_mae': 0.15871979296207428}
+[16x16 -> 32x32 zero-shot] {'spec_mse': 0.016188614070415497, 'peak_abs_mae': 0.2024124413728714}
+[16x16 -> 32x32 after 2500-shot FT] {'spec_mse': 0.007002086844295263, 'peak_abs_mae': 0.15226469933986664}
+Saved D:\MMA\projects\P3\clean_release\benchmark_manifest.json
+[Done] exited with code=0 in 440.979 seconds
+```[cite: 5]
+
+---
+
+### 4. Multi-Seed Transfer vs. Scratch Benchmark (3 Seeds, CPU)
+```text
+Running on device: cpu
+Finished seed 42 in 174.2s
+Finished seed 43 in 154.1s
+Finished seed 44 in 147.6s
+=== Paper 1 Benchmark Summary ===
+        experiment     k  spec_mse_mean  spec_mse_std  peak_mae_mean  int_peak_mae_mean  f_dip_mhz_mean  q_log_mae_mean
+   16to32_transfer   250       0.008245      0.000069       0.163593           0.436032     3087.115097        1.245671
+   16to32_transfer   500       0.007791      0.000095       0.158851           0.451471     3047.623318        1.376380
+   16to32_transfer  1000       0.007523      0.000024       0.154687           0.481871     3125.994021        1.322751
+   16to32_transfer  2500       0.007167      0.000076       0.150964           0.492549     3107.279522        1.137349
+  16to32_zero_shot     0       0.010686      0.000905       0.201102           0.352192     3121.808670        1.222421
+   16x16_in_domain 10020       0.013871      0.000473       0.103325           0.113274     2734.314091        1.253830
+     32x32_scratch   250       0.009198      0.000524       0.167658           0.479983     3001.554559        1.229625
+     32x32_scratch   500       0.008510      0.000520       0.169209           0.519514     2796.831091        1.485818
+     32x32_scratch  1000       0.008638      0.000717       0.187662           0.460914     3380.089686        1.429028
+     32x32_scratch  2500       0.008208      0.000035       0.222964           0.535952     2736.188341        1.393268
+32x32_scratch_full 13104       0.006847      0.000073       0.141619           0.517359     2922.735426        1.484389
+[Done] exited with code=0 in 480.062 seconds
+```[cite: 5]
+
+---
+
+### 5. Architecture & Peak-Weight Ablation
+```text
+[MLP (w=8)               ] MSE=0.006709 | PeakMAE=0.1481 | IntPeakMAE=0.5529 | f_dip=2709.8 MHz
+[ResNet (w=8, baseline)  ] MSE=0.006926 | PeakMAE=0.1420 | IntPeakMAE=0.5041 | f_dip=2799.0 MHz
+[ResNet (w=25, peak-focus)] MSE=0.008138 | PeakMAE=0.1436 | IntPeakMAE=0.4625 | f_dip=2927.9 MHz
+[Done] exited with code=0 in 262.157 seconds
+```[cite: 5]
+
+---
+
+### 6. Interior Dip Diagnostic (`inspect_dips.py`)
+```text
+Sample    2 | True: 17.06 GHz (A=0.997) | Pred: 16.79 GHz (A=0.139) | Err= 270.0 MHz | Peaks>=0.5: 1
+Sample    4 | True:  8.32 GHz (A=0.557) | Pred: 17.99 GHz (A=0.189) | Err=9670.0 MHz | Peaks>=0.5: 1
+Sample    6 | True: 15.78 GHz (A=0.568) | Pred: 17.99 GHz (A=0.178) | Err=2210.0 MHz | Peaks>=0.5: 1
+Sample    9 | True: 16.03 GHz (A=0.854) | Pred: 17.99 GHz (A=0.230) | Err=1960.0 MHz | Peaks>=0.5: 1
+Sample   10 | True: 16.33 GHz (A=0.844) | Pred: 17.99 GHz (A=0.199) | Err=1660.0 MHz | Peaks>=0.5: 1
+Sample   20 | True:  8.40 GHz (A=0.673) | Pred: 16.79 GHz (A=0.173) | Err=8390.0 MHz | Peaks>=0.5: 1
+Sample   35 | True: 17.84 GHz (A=0.912) | Pred: 16.92 GHz (A=0.004) | Err= 920.0 MHz | Peaks>=0.5: 1
+Sample   45 | True: 17.94 GHz (A=0.678) | Pred: 16.79 GHz (A=0.167) | Err=1150.0 MHz | Peaks>=0.5: 1
+[Done] exited with code=0 in 127.932 seconds
+```[cite: 5]
+
+---
+
+### 7. Physics-Structured Lorentzian Model (`LorentzianNet 32x32`)
+```text
+[LorentzianNet 32x32] MSE=0.007505 | PeakMAE=0.1782 | IntPeakMAE=0.3954 | Direct f_dip MAE=2156.9 MHz
+[Done] exited with code=0 in 118.877 seconds
+```[cite: 5]
+
+---
+
+### 8. Final Parameter-Conditioned Experiment (`concrete_results`)
+```text
+=== Concrete Final Experiment Summary ===
+                    model  params   sec  spec_mse  peak_mae_all  interior_peak_mae  interior_f_dip_mae_mhz
+ ParamResNet_16to32_FT500 1692969 101.1  0.007565      0.156258           0.459342             3071.121076
+ParamResNet_32_Scratch500 1692969   6.6  0.007379      0.140645           0.400722             2724.708520
+  ParamLorentzian_32_Full  896556 128.4  0.006418      0.147752           0.243423             1623.037598
+[Done] exited with code=0 in 245.902 seconds
+```[cite: 5]
+
+---
+
+### 9. Fair 3-Seed Full-Data Comparison (N=13,104, D4 + Parameter Conditioning)
+Seed 42 done (ResNet: 86.8s, Lorentzian: 75.8s)
+Seed 43 done (ResNet: 84.0s, Lorentzian: 91.7s)
+Seed 44 done (ResNet: 88.9s, Lorentzian: 73.8s)
+
+=== Fair 3-Seed Full-Data (N=13,104) Comparison ===
+                  model  train_n  params  sec_mean  spec_mse_mean  spec_mse_std  peak_mae_mean  int_peak_mae_mean  f_dip_mhz_mean  f_dip_mhz_std
+ParamLorentzian_32_Full    13104  896556 80.433333       0.005838      0.000504       0.129115           0.245236     1581.661336      38.975624
+    ParamResNet_32_Full    13104 1692969 86.566667       0.005284      0.000075       0.092837           0.297465     2654.245142     185.486325
+[Done] exited with code=0 in 505.872 seconds
