@@ -1,0 +1,103 @@
+### 1. Raw Dataset Inspection (16x16 Master CSV)
+Total rows: 17199, Total columns: 1269, Total nulls: 65252
+First 12 cols: ['pixel_0', 'pixel_1', 'pixel_2', 'pixel_3', 'pixel_4', 'pixel_5', 'pixel_6', 'pixel_7', 'pixel_8', 'pixel_9', 'pixel_10', 'pixel_11']
+Last 12 cols: ['abs_17.890GHz', 'abs_17.900GHz', 'abs_17.910GHz', 'abs_17.920GHz', 'abs_17.930GHz', 'abs_17.940GHz', 'abs_17.950GHz', 'abs_17.960GHz', 'abs_17.970GHz', 'abs_17.980GHz', 'abs_17.990GHz', 'abs_18.000GHz']
+Pixel cols: 256, Abs cols: 1001
+Saved D:\MMA\projects\P3\older\mim_16x16_sample20.csv
+[Done] exited with code=0 in 2.845 seconds
+
+---
+
+### 2. Data Cleaning, Packing & Physics Verification (Post-Conflict Removal)
+[SKIP] Missing file: D:\MMA\projects\P3\mim_16x16.csv
+conflicting patterns dropped: 2485
+[DONE] 16x16: 6975 samples -> D:\MMA\projects\P3\clean_release
+conflicting patterns dropped: 0
+[DONE] 32x32: 16382 samples -> D:\MMA\projects\P3\clean_release
+[Done] exited with code=0 in 11.952 seconds
+
+=== 16x16 (N=6975) ===
+Splits: {'train': 5580, 'test': 698, 'val': 697}
+Interior dips (A_peak >= 0.5): 3222 (46.19%)
+=== 32x32 (N=16382) ===
+Splits: {'train': 13100, 'test': 1642, 'val': 1640}
+Interior dips (A_peak >= 0.5): 2295 (14.01%)
+[Done] exited with code=0 in 1.515 seconds
+
+---
+
+### 3. Multi-Seed Transfer vs. Scratch Benchmark (3 Seeds, CPU)
+Running on device: cpu
+Finished seed 42 in 163.6s
+Finished seed 43 in 171.6s
+Finished seed 44 in 171.5s
+
+=== Paper 1 Benchmark Summary ===
+        experiment     k  spec_mse_mean  spec_mse_std  peak_mae_mean  int_peak_mae_mean  f_dip_mhz_mean  q_log_mae_mean
+   16to32_transfer   250       0.007836      0.000140       0.167586           0.516640     3622.084942        1.327506
+   16to32_transfer   500       0.007785      0.000171       0.165969           0.520405     3776.383526        1.382965
+   16to32_transfer  1000       0.007769      0.000303       0.165060           0.516890     3246.023166        1.337178
+   16to32_transfer  2500       0.007509      0.000057       0.159884           0.511356     3104.324324        1.329072
+  16to32_zero_shot     0       0.011737      0.000471       0.220728           0.364609     3770.888031        1.168296
+   16x16_in_domain  5580       0.017061      0.000622       0.100721           0.107564     3021.656315        1.309791
+     32x32_scratch   250       0.009710      0.001225       0.181363           0.534604     2661.647362        1.160830
+     32x32_scratch   500       0.008734      0.000233       0.179635           0.567646     2673.732304        1.559267
+     32x32_scratch  1000       0.009308      0.000364       0.231980           0.514502     3515.585586        1.422329
+     32x32_scratch  2500       0.010419      0.000375       0.356368           0.406089     3596.833977        1.319415
+32x32_scratch_full 13100       0.007395      0.000198       0.161196           0.536824     2826.782497        1.504440
+[Done] exited with code=0 in 510.671 seconds
+
+---
+
+### 4. Architecture & Peak-Weight Ablation (`run_ablation_CNN.py`)
+[MLP (w=8)               ] MSE=0.007707 | PeakMAE=0.1777 | IntPeakMAE=0.5158 | f_dip=2374.4 MHz
+[ResNet (w=8, baseline)  ] MSE=0.007348 | PeakMAE=0.1599 | IntPeakMAE=0.5507 | f_dip=2488.1 MHz
+[ResNet (w=25, peak-focus)] MSE=0.008906 | PeakMAE=0.1602 | IntPeakMAE=0.5064 | f_dip=2786.7 MHz
+[Done] exited with code=0 in 168.52 seconds
+
+---
+
+### 5. Interior Dip Diagnostic (`inspect_dips.py`)
+Sample    0 | True: 17.43 GHz (A=0.975) | Pred: 16.39 GHz (A=0.200) | Err=1040.0 MHz | Peaks>=0.5: 2
+Sample    6 | True: 16.54 GHz (A=0.707) | Pred: 17.58 GHz (A=0.339) | Err=1040.0 MHz | Peaks>=0.5: 1
+Sample   17 | True: 17.90 GHz (A=0.912) | Pred: 17.58 GHz (A=0.314) | Err= 320.0 MHz | Peaks>=0.5: 1
+Sample   18 | True: 11.31 GHz (A=0.963) | Pred: 16.39 GHz (A=0.187) | Err=5080.0 MHz | Peaks>=0.5: 1
+Sample   21 | True: 15.92 GHz (A=0.963) | Pred: 17.58 GHz (A=0.345) | Err=1660.0 MHz | Peaks>=0.5: 1
+Sample   27 | True: 16.90 GHz (A=0.983) | Pred: 17.58 GHz (A=0.347) | Err= 680.0 MHz | Peaks>=0.5: 3
+Sample   28 | True: 17.09 GHz (A=0.974) | Pred: 16.39 GHz (A=0.137) | Err= 700.0 MHz | Peaks>=0.5: 1
+Sample   30 | True: 17.95 GHz (A=0.797) | Pred: 17.19 GHz (A=0.119) | Err= 760.0 MHz | Peaks>=0.5: 1
+[Done] exited with code=0 in 81.423 seconds
+
+---
+
+### 6. Physics-Structured Lorentzian Model (`train_lorentzian_surrogate.py`)
+[LorentzianNet 32x32] MSE=0.007571 | PeakMAE=0.1777 | IntPeakMAE=0.4648 | Direct f_dip MAE=1904.6 MHz
+[Done] exited with code=0 in 71.443 seconds
+
+---
+
+### 7. Final Parameter-Conditioned Experiment (`concrete_results`)
+argmax f_dip MAE: 1463.9767741788767 MHz
+
+=== Concrete Final Experiment Summary ===
+                    model  params  sec  spec_mse  peak_mae_all  interior_peak_mae  interior_f_dip_mae_mhz  argmax_f_dip_mae_mhz
+ ParamResNet_16to32_FT500 1692969 42.0  0.007655      0.160721           0.518519             3304.555985                   NaN
+ParamResNet_32_Scratch500 1692969  4.0  0.008651      0.148003           0.429136             2986.177606                   NaN
+  ParamLorentzian_32_Full  896556 74.8  0.006350      0.147336           0.239222             1474.367920           1463.976774
+[Done] exited with code=0 in 125.303 seconds
+
+---
+
+### 8. Fair 3-Seed Full-Data Comparison (N=13,104, D4 + Parameter Conditioning)
+Lorentzian argmax f_dip MAE: 1464.0 MHz
+Seed 42 done (ResNet: 88.2s, Lorentzian: 78.7s)
+Lorentzian argmax f_dip MAE: 1376.0 MHz
+Seed 43 done (ResNet: 81.5s, Lorentzian: 78.4s)
+Lorentzian argmax f_dip MAE: 1506.2 MHz
+Seed 44 done (ResNet: 85.7s, Lorentzian: 74.9s)
+
+=== Fair 3-Seed Full-Data (N=13,104) Comparison ===
+                  model  train_n  params  sec_mean  spec_mse_mean  spec_mse_std  peak_mae_mean  int_peak_mae_mean  f_dip_mhz_mean  f_dip_mhz_std  argmax_f_dip_mhz_mean
+ParamLorentzian_32_Full    13104  896556 77.333333       0.006362      0.000237       0.144378           0.248116     1439.113485      65.908453            1448.712961
+    ParamResNet_32_Full    13104 1692969 85.133333       0.005777      0.000175       0.102078           0.319440     2346.074646     147.602599                    NaN
+[Done] exited with code=0 in 492.08 seconds
