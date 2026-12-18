@@ -59,11 +59,12 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     seeds = [42, 43, 44]
 
-    tr32_full = DataLoader(
-        TensorDataset(*load_split_tensors(rel / "metadata_32x32.parquet", rel / "tensors_32x32.npz", "train")),
-        batch_size=64,
-        shuffle=True,
+ tr32_ds = TensorDataset(
+        *load_split_tensors(rel / "metadata_32x32.parquet", rel / "tensors_32x32.npz", "train")
     )
+    train_n = len(tr32_ds)
+    tr32_full = DataLoader(tr32_ds, batch_size=64, shuffle=True)
+
     te32 = DataLoader(
         TensorDataset(*load_split_tensors(rel / "metadata_32x32.parquet", rel / "tensors_32x32.npz", "test")),
         batch_size=64,
@@ -90,7 +91,7 @@ def main():
         runs.append({
             "model": "ParamResNet_32_Full",
             "seed": seed,
-            "train_n": 13104,
+            "train_n": train_n,
             "params": sum(p.numel() for p in m_res.parameters()),
             "sec": t_res,
             **res_metrics,
@@ -128,7 +129,7 @@ def main():
         runs.append({
             "model": "ParamLorentzian_32_Full",
             "seed": seed,
-            "train_n": 13104,
+            "train_n": train_n,
             "params": sum(p.numel() for p in m_lor.parameters()),
             "sec": t_lor,
             **lor_metrics,
