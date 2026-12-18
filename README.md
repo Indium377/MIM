@@ -11,12 +11,16 @@ Curated 32×32 electromagnetic simulation dataset for narrowband absorption and 
 - **Splits:** Deterministic `80% train / 10% val / 10% test` split (`13,100` / `1,640` / `1,642`) grouped by `geometry_hash` to prevent leakage across splits.
 - **Interior Dips (`A_peak >= 0.5`):** `2,295` samples (`14.01%`).
 
-## Files in `clean_release/`
+## Clean Release & Files
+
+Staged in `D:\MMA\projects\P3\Zenodo` for the Zenodo DOI upload (sourced from the curated `32×32` set in `D:\MMA\projects\P3\clean_release\`):
 
 - `metadata_32x32.parquet`: Sample metadata, physical parameters (`P_mm`, `h_mm`, `eps_r`, `tan_d`), `geometry_hash`, split labels, qualification tags, and extracted dip metrics (`a_peak`, `f_dip_ghz`, `has_interior_dip`, `q_factor`).
 - `tensors_32x32.npz`: Compressed NumPy archive containing `pixels` (`uint8`, shape `(16382, 32, 32)`), `spectra` (`float32`, shape `(16382, 1001)`), and `freqs_ghz` (`float32`, shape `(1001,)`).
-- `summary_32x32.json`: Summary statistics for the 32×32 release.
-- `fair_3seed_runs.csv` & `fair_3seed_comparison.csv`: Three-seed (`42`, `43`, `44`) evaluation logs and aggregated metrics for the conditioned CNN and conditioned Lorentzian surrogates.
+- `LICENSE.md`: License notice (MIT for code; CC-BY-4.0 for dataset artifacts).
+- `README.md`: This dataset documentation.
+
+*(Note: `summary_32x32.json`, `fair_3seed_runs.csv`, and `fair_3seed_comparison.csv` remain in `clean_release/` unless copied into the Zenodo upload folder.)*
 
 ## Quick Load Example
 
@@ -25,7 +29,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-rel = Path(r"D:\MMA\projects\P3\clean_release")
+rel = Path(r"D:\MMA\projects\P3\Zenodo")
 meta = pd.read_parquet(rel / "metadata_32x32.parquet")
 tensors = np.load(rel / "tensors_32x32.npz")
 
