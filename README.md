@@ -1,50 +1,63 @@
 # 32x32 Metal-Insulator-Metal (MIM) Absorber Dataset
 
-Curated 32×32 electromagnetic simulation dataset for narrowband absorption and resonance-dip modeling over 8–18 GHz, supporting the manuscript *"Spectral Error Can Hide Poor Resonance Localization in Metal–Insulator–Metal Absorber Surrogates"*.
+Simulated absorption spectra of 32×32 binary metal–insulator–metal unit cells over 8–18 GHz. It supports the manuscript *"Spectral Error Can Hide Poor Resonance Localization in Metal–Insulator–Metal Absorber Surrogates"*.
 
-## Dataset Summary
+## Contents
 
-- **Resolution:** `32×32` binary (`0`/`1`) top-layer unit-cell metallization patterns with $D_4$ (8-fold) reflection/diagonal symmetry (0.035 mm annealed copper on dielectric substrate backed by a 0.035 mm copper ground plane).
-- **Physical Parameters:** Period $P$ (7.0–12.0 mm, 0.5 mm steps), substrate thickness $h$ (0.8–3.2 mm, 0.1 mm steps), relative permittivity $\varepsilon_r$ (2.2–4.5), and loss tangent $\tan\delta$ (0.002–0.025).
-- **Frequency Grid:** `8.000 GHz` to `18.000 GHz`, `1,001` points (`0.010 GHz` step), with absorption $A(f) = 1 - \vert{}S_{11}(f)\vert{}^2$.
-- **Deduplication & Integrity:** `16,382` samples (`16,257` unique `geometry_hash` values; `0` exact duplicate spectra; `0` conflicting duplicates). Repeat-simulation reproducibility across separate runs was not tested.
-- **Splits:** Deterministic `80% train / 10% val / 10% test` split (`13,100` / `1,640` / `1,642`) grouped by `geometry_hash` to prevent leakage across splits.
-- **Interior Dips (`A_peak >= 0.5`):** `2,295` samples (`14.01%`).
+| File | Description |
+| --- | --- |
+| `metadata_32x32.parquet` | One row per simulation: physical parameters, pattern hash, split label and peak features |
+| `tensors_32x32.npz` | `pixels` (uint8, 16382×32×32), `spectra` (float32, 16382×1001), `freqs_ghz` (float32, 1001) |
+| `LICENSE.md` | CC-BY-4.0 for the data; MIT for the code |
+| `README.md` | This file |
 
-## Clean Release & Files
+Row *i* of `metadata_32x32.parquet` corresponds to `pixels[i]` and `spectra[i]`.
 
-Staged in `D:\MMA\projects\P3\Zenodo` for the Zenodo DOI upload (sourced from the curated `32×32` set in `D:\MMA\projects\P3\clean_release\`):
+## Dataset summary
 
-- `metadata_32x32.parquet`: Sample metadata, physical parameters (`P_mm`, `h_mm`, `eps_r`, `tan_d`), `geometry_hash`, split labels, qualification tags, and extracted dip metrics (`a_peak`, `f_dip_ghz`, `has_interior_dip`, `q_factor`).
-- `tensors_32x32.npz`: Compressed NumPy archive containing `pixels` (`uint8`, shape `(16382, 32, 32)`), `spectra` (`float32`, shape `(16382, 1001)`), and `freqs_ghz` (`float32`, shape `(1001,)`).
-- `LICENSE.md`: License notice (MIT for code; CC-BY-4.0 for dataset artifacts).
-- `README.md`: This dataset documentation.
+- **Samples:** 16,382 simulations of 16,257 unique patterns. 125 patterns appear twice, each time with different physical parameters. There are no duplicate spectra.
+- **Patterns:** 32×32 binary top-layer metallization, D4-symmetric (built from a 16×16 quadrant). Four generators with nominal sampling probabilities: canonical resonators 35%, smoothed thresholded noise 30%, dilated/eroded sparse random 22%, dilated random 13%.
+- **Parameters (Sobol sampling):** period P 7.0–12.0 mm (0.5 mm steps); substrate thickness h 0.8–3.2 mm (0.1 mm steps); relative permittivity 2.2–4.5; loss tangent 0.002–0.025.
+- **Materials:** 0.035 mm annealed copper top pattern and ground plane.
+- **Frequencies:** 8.000–18.000 GHz, 1,001 points (0.01 GHz step). Absorption A(f) = 1 − |S11(f)|².
+- **Splits:** 13,100 train / 1,640 validation / 1,642 test, grouped by `geometry_hash` so no pattern appears in more than one split.
+- **Interior peaks:** 2,295 samples (14.01%) have a spectral maximum of at least 0.5 away from the band edges (`has_interior_dip`).
 
-*(Note: `summary_32x32.json`, `fair_3seed_runs.csv`, and `fair_3seed_comparison.csv` remain in `clean_release/` unless copied into the Zenodo upload folder.)*
+## Simulation settings
 
-## Quick Load Example
+CST Studio Suite 2024, frequency-domain solver, tetrahedral mesh with adaptive refinement (3–8 passes; convergence 0.02 on all S-parameters, 0.005 on port-mode kz/k0). Initial mesh: 10 cells per maximum model box edge, minimum cell 0.15 mm. Unit-cell boundaries in x and y; electric boundary at z_min; open (add space) boundary at z_max; Floquet-port excitation.
+
+## Metadata columns
+- Parameters & identifiers: `sample_index`, `geometry_hash`, `material_id`, `P_mm`, `h_mm`, `eps_r`, `tan_d`, `phase`, `validation_split`, `source_file`, `split`
+- Band/reflection metrics: `X_Band_Cov_%`, `Ku_Band_Cov_%`, `Min_S11_X_dB`, `Min_S11_Ku_dB`, `Min_S11_All_dB`, `qualification`
+- Peak/resonance features: `a_peak` (maximum absorption), `f_dip_ghz` (frequency of the maximum; "dip" in column names refers to this absorption peak), `has_interior_dip`, `q_factor`
+
+## Loading
 
 ```python
-from pathlib import Path
 import numpy as np
 import pandas as pd
 
-rel = Path(r"D:\MMA\projects\P3\Zenodo")
-meta = pd.read_parquet(rel / "metadata_32x32.parquet")
-tensors = np.load(rel / "tensors_32x32.npz")
+meta = pd.read_parquet("metadata_32x32.parquet")
+d = np.load("tensors_32x32.npz")
+pixels, spectra, freqs_ghz = d["pixels"], d["spectra"], d["freqs_ghz"]
 
-pixels = tensors["pixels"]       # (16382, 32, 32), uint8
-spectra = tensors["spectra"]     # (16382, 1001), float32
-freqs_ghz = tensors["freqs_ghz"] # (1001,), float32
-
-train_mask = (meta["split"] == "train").to_numpy()
-test_mask = (meta["split"] == "test").to_numpy()
-print(f"Train: {train_mask.sum()}, Test: {test_mask.sum()}, Interior dips: {meta['has_interior_dip'].sum()}")
+train = (meta["split"] == "train").to_numpy()
+test = (meta["split"] == "test").to_numpy()
+print(train.sum(), test.sum(), meta["has_interior_dip"].sum())
 ```
 
-## Author, Licenses & Citation
+## Limitations
 
-- - **Author:** Astha (ORCID: `0009-0005-4304-6193`) — *Zenodo creator metadata is recorded as `Nautiyal, Astha` due to form requirements; the author publishes as `Astha`.*
-- **Dataset License:** CC-BY-4.0
-- **Code License:** MIT (see GitHub repository)
+- Repeat-simulation reproducibility was not tested.
+- Results are simulated; there is no experimental validation.
+- A separate 16×16 dataset exists but is not included, because repeated patterns in it gave conflicting spectra.
+
+## Authors, licenses and citation
+
+- **Author:** Astha (ORCID: `0009-0005-4304-6193`) — *Zenodo creator metadata is recorded as `Nautiyal, Astha` due to form requirements; the author publishes as `Astha`.*
+- **Data license:** CC-BY-4.0. **Code license:** MIT.
 - **DOI:** 10.5281/zenodo.25369986
+- **Code:** [add repository link]
+- Please cite the dataset DOI and the manuscript above.
+
