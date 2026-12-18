@@ -40,3 +40,10 @@ freqs_ghz = tensors["freqs_ghz"] # (1001,), float32
 train_mask = (meta["split"] == "train").to_numpy()
 test_mask = (meta["split"] == "test").to_numpy()
 print(f"Train: {train_mask.sum()}, Test: {test_mask.sum()}, Interior dips: {meta['has_interior_dip'].sum()}")
+
+## Author, Licenses & Citation
+
+- **Author:** Astha (ORCID: `0009-0005-4304-6193`)
+- **Dataset License:** CC-BY-4.0
+- **Code License:** MIT (see GitHub repository)
+- **DOI:** Add Zenodo dataset DOI once published.
