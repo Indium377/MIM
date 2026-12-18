@@ -154,7 +154,7 @@ def main():
         )
     )
     summary.to_csv(rel / "fair_3seed_comparison.csv", index=False)
-    print("\n=== Fair 3-Seed Full-Data (N=13,104) Comparison ===")
+    print(f"\n=== Fair 3-Seed Full-Data (N={train_n:,}) Comparison ===")
     print(summary.to_string(index=False))
 
 
