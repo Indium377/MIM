@@ -58,6 +58,6 @@ print(train.sum(), test.sum(), meta["has_interior_dip"].sum())
 - **Author:** Astha (ORCID: `0009-0005-4304-6193`) — *Zenodo creator metadata is recorded as `Nautiyal, Astha` due to form requirements; the author publishes as `Astha`.*
 - **Data license:** CC-BY-4.0. **Code license:** MIT.
 - **DOI:** 10.5281/zenodo.25369986
-- **Code:** [add repository link]
+- **Code:** https://github.com/Indium377/MIM
 - Please cite the dataset DOI and the manuscript above.
 
