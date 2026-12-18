@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Multi-Resolution MIM Absorber Dataset (16x16 and 32x32)"
+title: "32x32 Metal-Insulator-Metal (MIM) Absorber Dataset"
 message: "If you use this dataset or benchmark code, please cite it using the metadata below."
 type: dataset
 authors:
